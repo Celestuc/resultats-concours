@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Consultation des Résultats du Concours</title>
+    </head>
+<body>
+
+    <h2>🔍 Trouvez votre Résultat par ID</h2>
+
+    <label for="id">Entrez votre Numéro de Participant (ID) :</label>
+    <input type="text" id="id" placeholder="Ex: 101">
+    <button onclick="chercher()">Afficher mon Résultat</button>
+
+    <div id="message" style="color: red; margin-top: 10px;"></div>
+    <div id="resultats" style="margin-top: 20px;">Vos résultats apparaîtront ici.</div>
+
+    <script>
+        // *** REMPLACEZ CE LIEN PAR L'URL OBTENUE APRÈS LE DÉPLOIEMENT DU SCRIPT ***
+        const APP_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx8Zsr3JZLh8_lumkkax2uRWXmFcThhXMtEeVA4_yWnoB2kzcNJq2vSZU1wPr9DPcU/exec"; 
+
+        async function chercher() {
+            // Récupère l'ID
+            const idInput = document.getElementById('id').value.trim();
+            const messageDiv = document.getElementById('message');
+            const resultatsDiv = document.getElementById('resultats');
+            
+            messageDiv.textContent = '';
+            resultatsDiv.innerHTML = 'Recherche en cours...';
+
+            if (idInput === '') {
+                messageDiv.textContent = 'Veuillez saisir votre numéro de participant.';
+                resultatsDiv.innerHTML = '';
+                return;
+            }
+
+            try {
+                // Construit l'URL complète avec le NOUVEAU paramètre 'id'
+                const url = `${APP_SCRIPT_URL}?id=${encodeURIComponent(idInput)}`;
+                
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (data.success) {
+                    let htmlResultat = '<h4>✅ Résultat trouvé :</h4>';
+                    htmlResultat += '<ul>';
+                    
+                    // Affiche les résultats, y compris la nouvelle clé "Catégorie"
+                    for (const cle in data.resultat) {
+                        htmlResultat += `<li><strong>${cle} :</strong> ${data.resultat[cle]}</li>`;
+                    }
+                    htmlResultat += '</ul>';
+                    
+                    resultatsDiv.innerHTML = htmlResultat;
+                    messageDiv.textContent = '';
+
+                } else {
+                    messageDiv.textContent = '❌ ' + data.message;
+                    resultatsDiv.innerHTML = 'Veuillez vérifier votre ID et réessayer.';
+                }
+
+            } catch (error) {
+                console.error("Erreur de connexion:", error);
+                messageDiv.textContent = 'Une erreur de connexion est survenue.';
+                resultatsDiv.innerHTML = '';
+            }
+        }
+    </script>
+
+</body>
+</html>
